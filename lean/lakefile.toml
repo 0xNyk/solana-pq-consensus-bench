@@ -1,0 +1,6 @@
+name = "solana-pq-consensus-bounds"
+version = "0.1.0"
+defaultTargets = ["SolanaPQ"]
+
+[[lean_lib]]
+name = "SolanaPQ"

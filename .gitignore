@@ -1,0 +1,5 @@
+/target/
+lean/.lake/
+DRAFTS.md
+**/*.rs.bk
+.DS_Store

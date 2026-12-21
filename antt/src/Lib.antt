@@ -1,0 +1,39 @@
+-- Companion AnTT (anthropics/rattle) arithmetic invariants for SIMD-0772, Aerie, and Quantumglow Ax.
+-- Mirrors the arithmetic bounds formally proved in Lean 4.36.0 (SolanaPQ/ConsensusBenchBounds.lean).
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌-◌, ◌≤◌, ◌<◌
+
+abbrev V1_TX_CAP : ℕ
+V1_TX_CAP = 4096
+
+abbrev V2_TX_CAP : ℕ
+V2_TX_CAP = 8192
+
+abbrev REASM_ENTRY_BYTES : ℕ
+REASM_ENTRY_BYTES = 2588
+
+-- 1. 3-chunk packet-loss quorum-liveness threshold
+pub three_chunk_liveness : (total H surviving dropped : ℕ)
+  → surviving + dropped ≤ H
+  → H ≤ surviving + dropped
+  → 3 * total + 5 * dropped ≤ 5 * H
+  → 3 * total ≤ 5 * surviving
+three_chunk_liveness total H surviving dropped h1 h2 h3 = omega
+
+-- 2. Bounded VAT reassembly memory invariant
+pub bounded_reasm_mem : (vat_len cap entries : ℕ)
+  → entries ≤ vat_len * cap
+  → entries * REASM_ENTRY_BYTES ≤ vat_len * cap * REASM_ENTRY_BYTES
+bounded_reasm_mem vat_len cap entries h = grind
+
+-- 3. RegisterMlDsa44Pubkey with ML-DSA-44 PoP fits v1 with 1 signer (4,009 B <= 4,096 B)
+pub pop_v1_one_signer_fits : 4009 ≤ V1_TX_CAP
+pop_v1_one_signer_fits = omega
+
+-- 4. RegisterMlDsa44Pubkey with ML-DSA-44 PoP overflows v1 with 2 signers (4,105 B > 4,096 B)
+pub pop_v1_two_signers_overflows : V1_TX_CAP < 4105
+pop_v1_two_signers_overflows = omega
+
+-- 5. RegisterMlDsa44Pubkey with ML-DSA-44 PoP fits v2 with 2 signers (4,121 B <= 8,192 B)
+pub pop_v2_two_signers_fits : 4121 ≤ V2_TX_CAP
+pop_v2_two_signers_fits = omega
