@@ -6,6 +6,14 @@ Every timing, byte size, and memory figure below was compiled and executed nativ
 
 ![Solana 200 ms PQ Consensus Benchmark Card](assets/simd0772-consensus-bench-card.png)
 
+> **Update, December 23, 2026.** The SIMD-0772 results below and in the image are for the draft at `2d40958`. The version merged on December 23 changed three things they depend on:
+>
+> - The chunk header is 44 bytes, not 76, so a vote is 2,552 bytes instead of 2,648.
+> - Receivers must drop chunks from peers outside the epoch's validator set, so the flood of incomplete chunks below now needs an admitted validator. The proposal says verifiers should bound the resources spent on malformed or duplicate messages, but sets no limit.
+> - Registration includes a proof of possession. The proposal puts the v1 transaction at 4,019 bytes when the withdrawer pays and 4,115 bytes with a separate payer, which is 19 bytes over the 4,096-byte limit. Our 4,009 and 4,105 below were slightly low, but the conclusion is the same.
+>
+> The key reuse forgery needs a validator that already signed two conflicting votes for one slot, which is misbehaviour under any signature scheme.
+
 ## Key Findings
 
 1. **Aerie Falcon-512 (`a16z/aerie@49b6c21`) fits inside a 200 ms Solana slot up to `N = 128` signatures on 8 cores, and AVX2 beat AVX-512 on Xeon.**
