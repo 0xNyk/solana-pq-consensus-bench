@@ -34,7 +34,8 @@ Every timing, byte size, and memory figure below was compiled and executed nativ
    - **Working failover key-reuse forgery PoC:** Reusing a single slot's `Ax` W-OTS+ key across conflicting block IDs during a primary/backup failover loop leaks lower hash-chain nodes; my extractor forged a brand-new `FORGED_BLOCK_ID!` (target sum 781) with zero secret-key access, and `ax_verify()` returned `true`.
 
 4. **Lean 4.36.0 Formal Proofs (8/8 Theorems, 0 `sorry`, 0 Custom Axioms).**
-   - `lean/SolanaPQ/ConsensusBenchBounds.lean` formally proves: (1) 3-chunk packet-loss quorum-liveness and stall thresholds plus `q^3 <= q * P^2`, (2) Aerie-certificate dual-epoch honest-intersection safety and `O(epochs)` bootstrap size bound, (3) VAT-filtered reassembly-table bounded-memory invariant `O(|VAT| * W)`, and (4) `Ax` W-OTS+ key-reuse chain-dominance forgery.
+   - `lean/SolanaPQ/ConsensusBenchBounds.lean` proves: (1) arithmetic for the quorum and stall thresholds under packet loss, plus `q^3 <= q * P^2`, (2) that any two sets with 60% of one epoch's stake share an honest validator, and an `O(epochs)` size bound, (3) that if each VAT member holds at most `W` entries, the members hold at most `|VAT| * W` in total, and (4) that an attacker who has a lower node in every chain can compute the higher ones.
+   - It doesn't model an Aerie certificate, whose soundness is assumed, or a reassembly table that receives chunks from outside the VAT.
    - A companion AnTT (`anthropics/rattle`) proof module is included at `antt/src/Lib.antt`.
 
 ## Reproducing Locally

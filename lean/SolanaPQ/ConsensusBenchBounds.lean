@@ -53,11 +53,14 @@ theorem three_chunk_survival_le_single_packet
   have h2 : q * (q * q) <= q * (P * P) := Nat.mul_le_mul_left q h1
   simpa [Nat.mul_assoc] using h2
 
-/-! ## 2. Aerie-Certificate Finality Safety & O(epochs) Bootstrap Soundness (t-nelson #8) -/
+/-! ## 2. Quorum overlap and epoch-chain checks for an abstract certificate (t-nelson #8)
+
+No Aerie certificate or lattice proof system is modeled here. A certificate is a list of
+voters, and its soundness is assumed. -/
 
 /--
-  Abstract succinct aggregate certificate (such as an Aerie Falcon-512 lattice
-  SNARK) replacing raw SIMD-0772 vote sets. A sound verifier accepts a
+  The stake view of one epoch, used for an abstract aggregate certificate that replaces
+  raw SIMD-0772 vote sets. We assume, and do not prove, a sound verifier that accepts a
   certificate `(bitmask, proof)` for `(epoch, slot, blockId)` only when every
   validator set in `bitmask` holds a valid signature over `(slot, blockId)`
   under its epoch-registered key, and `bitmask` meets the 60% dual-epoch stake
@@ -105,12 +108,11 @@ theorem exists_honest_of_filtered_gt {V : Type} (w : V -> Nat) (byz p : V -> Boo
       exact ⟨u, List.mem_cons_of_mem v hu_mem, hu_p, hu_b⟩
 
 /--
-  Theorem 2a (Aerie-Certificate Dual-Epoch Quorum Intersection & Honest Witness):
-  Given two sound Aerie aggregate certificates whose signer bitmasks `m1` and
-  `m2` each satisfy `>= 60%` of admitted stake in an epoch view `r` with
-  strictly `< 20%` Byzantine stake, there exists an honest admitted validator
-  who signed both certificates. Hence Aerie certificates preserve SIMD-0772
-  consensus safety identically to raw ML-DSA-44 vote sets.
+  Theorem 2a (Quorum Intersection & Honest Witness):
+  If two sets of validators `m1` and `m2` each hold `>= 60%` of the admitted stake
+  in one epoch view `r` with strictly `< 20%` Byzantine stake, an honest admitted
+  validator is in both. Nothing here models a certificate: that an Aerie certificate
+  proves its signer set is assumed, not shown.
 -/
 theorem aerie_certificate_honest_intersection
     {V : Type} (r : EpochStakeView V) (m1 m2 : V -> Bool)
@@ -162,7 +164,8 @@ theorem aerie_bootstrap_linear_bound
   - `vat`: list of admitted validator IDs for the active epoch.
   - `cap`: maximum simultaneous incomplete reassembly entries per validator (`W`).
   - `count`: current number of incomplete entries stored for each validator.
-  - `in_vat`: predicate ensuring non-VAT accounts always have `count = 0`.
+  - `bounded`: the limit itself, which is a condition of the model. Entries for accounts
+    outside `vat` are not modeled and not counted by `totalEntries`.
 -/
 structure BoundedReassemblyState (V : Type) where
   vat : List V
@@ -175,9 +178,8 @@ def totalEntries {V : Type} (s : BoundedReassemblyState V) : Nat :=
 
 /--
   Theorem 3 (VAT-Filtered Bounded-Memory Invariant):
-  Under any adversarial chunk flood (spoofed non-VAT accounts or multi-slot
-  incomplete 2-of-3 chunks), the total number of incomplete reassembly entries
-  never exceeds `|VAT| * W`, and total allocated signature-buffer bytes never
+  If each validator in `vat` holds at most `W` incomplete entries, the total number
+  of entries held by those validators never exceeds `|VAT| * W`, and total allocated signature-buffer bytes never
   exceed `|VAT| * W * entryBytes`.
 -/
 theorem bounded_reassembly_entries_le
