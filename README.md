@@ -46,7 +46,7 @@ cargo test --release
 cargo run --release
 
 # 2. Component B (Aerie Falcon-512 native AVX-512/AVX2/Scalar)
-cd /workspace/aerie-upstream
+git clone https://github.com/a16z/aerie.git aerie-upstream && cd aerie-upstream && git checkout 49b6c21
 cargo bench --locked -p aerie-bench --features "falcon-bench aerie-simd/backend-override" --bench falcon -- 64
 
 # 3. Component D (Lean 4.36.0 formal proofs)
